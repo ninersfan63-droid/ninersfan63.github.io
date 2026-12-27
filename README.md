@@ -247,30 +247,30 @@
     <div class="bg-white border-b border-cardborder sticky top-0 z-20 px-4 sm:px-6 lg:px-8 py-3.5 no-print">
       <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
         
-        <!-- Dynamic Page Context, Live Cloud Sync Pill & No-Account Manager Name Tag -->
+        <!-- Dynamic Page Context, Local Save Pill & Optional Manager Name Tag -->
         <div class="flex items-center gap-2.5 flex-wrap">
           <h2 id="topbar-page-title" class="font-serif font-bold text-lg sm:text-xl text-obsidian-900">
             2027 Executive Attendance Summary
           </h2>
 
-          <!-- Live Cloud Sync Status Pill -->
-          <span id="save-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80 transition-all">
-            <span id="save-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-            <span id="save-status-text">Connecting to Cloud...</span>
+          <!-- Local Storage Status Pill -->
+          <span id="save-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 transition-all">
+            <span id="save-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="save-status-text">Saved Locally</span>
           </span>
 
-          <!-- Multi-User Shared Access Badge & Optional Manager Name (No Google Account Needed) -->
+          <!-- Optional Manager Name Tag (Stored Locally) -->
           <div id="auth-status-container" class="inline-flex items-center gap-1.5">
-            <span id="manager-identity-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-alabaster text-slate-700 border border-cardborder" title="Instant multi-user access — no Google account required">
+            <span id="manager-identity-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-alabaster text-slate-700 border border-cardborder" title="Local device storage — no account or cloud connection required">
               <svg class="w-3.5 h-3.5 text-brass-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
-              <span id="manager-display-name">Shared Store Access</span>
+              <span id="manager-display-name">Local Mode</span>
             </span>
 
             <button
               id="set-name-btn"
               onclick="toggleManagerNameEditor(true)"
               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-cardborder transition cursor-pointer"
-              title="Optionally set your manager name to label your edits (no login required)"
+              title="Optionally set your manager name for backups and local save stamps"
             >
               Set Name
             </button>
@@ -329,17 +329,15 @@
         </div>
       </div>
 
-      <!-- Subtle Shared Audit Trail Banner (Last Edited By & Device ID) -->
+      <!-- Local Storage Notice Banner -->
       <div class="max-w-[1440px] mx-auto mt-2 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="font-semibold text-slate-600">Shared Store Channel:</span>
-          <code class="px-1.5 py-0.5 rounded bg-alabaster border border-cardborder text-obsidian-900 font-mono text-[10px]">stores/pq105_2027</code>
-          <span class="text-emerald-700 font-medium">Open Multi-User Access (No Login Required)</span>
-          <span id="last-updated-by-label" class="text-slate-500">Initializing real-time sync...</span>
+          <span class="font-semibold text-slate-600">Storage Mode:</span>
+          <span class="text-emerald-700 font-medium">Local Browser Storage (Offline Ready)</span>
+          <span id="last-updated-by-label" class="text-slate-500">Ready</span>
         </div>
-        <div class="flex items-center gap-2">
-          <span>Session UID:</span>
-          <code id="session-uid-display" class="px-1.5 py-0.5 rounded bg-alabaster border border-cardborder text-slate-600 font-mono text-[10px]">connecting...</code>
+        <div class="text-slate-400">
+          Use <strong>Backup JSON</strong> / <strong>Restore JSON</strong> to transfer records between devices.
         </div>
       </div>
     </div>
@@ -714,7 +712,7 @@
         </div>
       </div>
       <p class="text-xs text-slate-600 leading-relaxed mb-4">
-        This will remove the employee and their 2027 attendance log from the shared store roster across all devices. You can download a JSON backup beforehand if you wish to archive their record.
+        This will remove the employee and their 2027 attendance log from the 2027 store roster on this device. You can download a JSON backup beforehand if you wish to archive their record.
       </p>
       <div class="flex justify-end gap-2">
         <button onclick="closeRemoveEmployeeModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 cursor-pointer">
@@ -827,28 +825,9 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ===================================================================== -->
-  <!-- REAL-TIME MULTI-USER CLOUD SYNC (NO GOOGLE ACCOUNT REQUIRED)          -->
+  <!-- STANDALONE LOCAL STORAGE APPLICATION LOGIC (NO CLOUD / NO LOGIN)      -->
   <!-- ===================================================================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      signInAnonymously,
-      signInWithCustomToken,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      onSnapshot,
-      deleteField,
-      FieldPath,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+  <script>
     // 1. EXACT 73 PRELOADED TEAM MEMBERS FOR 2027
     const INITIAL_ROSTER_2027 = [
       "Aakriti Gupta", "Aaron Johnson", "Aissata Diarre", "Alejandro Mollo", "Alfredo Jurado",
@@ -884,25 +863,9 @@
       { index: 11, name: "December", short: "Dec", days: 31 }
     ];
 
-    // 3. FIREBASE CONFIGURATION & INITIALIZATION
-    const appId = typeof __app_id !== "undefined" ? __app_id : "the-smith-pq105-2027";
-    const firebaseConfig = typeof __firebase_config !== "undefined"
-      ? JSON.parse(__firebase_config)
-      : {
-          apiKey: "YOUR_FIREBASE_API_KEY",
-          authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-          projectId: "YOUR_PROJECT_ID",
-          storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-          messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-          appId: "YOUR_FIREBASE_APP_ID"
-        };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    // Shared public Firestore document path: /artifacts/{appId}/public/data/stores/pq105_2027
-    const storeDocRef = doc(db, "artifacts", appId, "public", "data", "stores", "pq105_2027");
+    // 3. LOCAL STORAGE KEYS
+    const LOCAL_STORAGE_KEY = "the_smith_pq105_2027_attendance_v1";
+    const MANAGER_NAME_KEY = "the_smith_pq105_2027_manager_name";
 
     // 4. APPLICATION STATE
     let state = {
@@ -914,14 +877,12 @@
       roster: [],
       records: {},
       activePopover: null,
-      user: null,
-      managerName: "", // Optional display name set by any manager (no Google account needed)
-      unsubscribeStore: null
+      managerName: ""
     };
     window.state = state;
 
-    // 5. SYNC STATUS & OPTIONAL MANAGER NAME TAG (NO ACCOUNT REQUIRED)
-    function setSyncStatus(mode, labelText) {
+    // 5. LOCAL SAVE STATUS & OPTIONAL MANAGER NAME TAG
+    function setSaveStatus(mode, labelText) {
       const pill = document.getElementById("save-status-pill");
       const dot = document.getElementById("save-status-dot");
       const text = document.getElementById("save-status-text");
@@ -929,12 +890,9 @@
 
       text.textContent = labelText;
 
-      if (mode === "synced") {
+      if (mode === "saved") {
         pill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 transition-all";
         dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-      } else if (mode === "syncing") {
-        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80 transition-all";
-        dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
       } else {
         pill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/80 transition-all";
         dot.className = "w-2 h-2 rounded-full bg-rose-500";
@@ -945,31 +903,18 @@
       if (state.managerName && state.managerName.trim().length > 0) {
         return state.managerName.trim();
       }
-      if (state.user) {
-        return `Shared Store Access (Device ${state.user.uid.slice(0, 6)})`;
-      }
       return "Store 105 Manager";
     }
 
-    function updateAuthUI(user) {
+    function updateManagerUI() {
       const nameEl = document.getElementById("manager-display-name");
-      const uidEl = document.getElementById("session-uid-display");
       const setNameBtn = document.getElementById("set-name-btn");
-
-      if (!user) {
-        if (nameEl) nameEl.textContent = "Connecting...";
-        if (uidEl) uidEl.textContent = "connecting...";
-        return;
-      }
-
-      // Display full session UID for multi-user discoverability
-      if (uidEl) uidEl.textContent = user.uid;
 
       if (state.managerName) {
         if (nameEl) nameEl.textContent = state.managerName;
         if (setNameBtn) setNameBtn.textContent = "Change Name";
       } else {
-        if (nameEl) nameEl.textContent = "Shared Store Access";
+        if (nameEl) nameEl.textContent = "Local Mode";
         if (setNameBtn) setNameBtn.textContent = "Set Name";
       }
     }
@@ -996,171 +941,139 @@
       const input = document.getElementById("manager-name-input");
       const cleaned = (input?.value || "").replace(/\s+/g, " ").trim();
       state.managerName = cleaned;
+      try {
+        if (cleaned) {
+          localStorage.setItem(MANAGER_NAME_KEY, cleaned);
+        } else {
+          localStorage.removeItem(MANAGER_NAME_KEY);
+        }
+      } catch (err) {
+        console.warn("Could not persist manager name locally:", err);
+      }
       toggleManagerNameEditor(false);
-      updateAuthUI(state.user);
+      updateManagerUI();
 
       if (cleaned) {
-        showToast(`Edits will be labeled as "${cleaned}"`, "success");
+        showToast(`Local saves & backups labeled as "${cleaned}"`, "success");
       } else {
-        showToast("Cleared manager name — using Shared Store Access", "info");
+        showToast("Cleared manager name — using Local Mode", "info");
       }
     };
 
-    // 6. AUTOMATIC ANONYMOUS AUTHENTICATION (NO GOOGLE ACCOUNT NEEDED)
-    async function initAuthAndRealtimeSync() {
-      setSyncStatus("syncing", "Connecting to Cloud...");
+    // 6. LOAD & SAVE LOCAL BROWSER STORAGE
+    function loadLocalState() {
+      try {
+        state.managerName = localStorage.getItem(MANAGER_NAME_KEY) || "";
+      } catch (err) {
+        state.managerName = "";
+      }
+      updateManagerUI();
 
-      // Pre-populate local memory with 73 employees immediately so first paint is instant
-      if (state.roster.length === 0) {
+      let loaded = null;
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) loaded = JSON.parse(raw);
+      } catch (err) {
+        console.warn("Could not read local storage, initializing fresh 2027 roster:", err);
+      }
+
+      if (loaded && Array.isArray(loaded.roster) && loaded.roster.length > 0) {
+        state.roster = loaded.roster
+          .map((item) =>
+            typeof item === "string"
+              ? { name: item.trim(), role: "", posId: "" }
+              : {
+                  name: String(item.name || "").trim(),
+                  role: String(item.role || "").trim(),
+                  posId: String(item.posId || "").trim()
+                }
+          )
+          .filter((e) => e.name.length > 0);
+        sortRosterAlphabetically();
+
+        const incomingRecords = loaded.records && typeof loaded.records === "object" ? loaded.records : {};
+        state.records = {};
+        state.roster.forEach((emp) => {
+          const rec = incomingRecords[emp.name] || {};
+          state.records[emp.name] = {
+            days: rec.days && typeof rec.days === "object" ? rec.days : {},
+            monthNotes: rec.monthNotes && typeof rec.monthNotes === "object" ? rec.monthNotes : {}
+          };
+        });
+
+        const updatedDate = loaded.updatedAt ? new Date(loaded.updatedAt) : new Date();
+        const timeFormatted = updatedDate.toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+        setSaveStatus("saved", `Saved Locally • ${timeFormatted}`);
+        const updatedByEl = document.getElementById("last-updated-by-label");
+        if (updatedByEl) {
+          const byWho = loaded.updatedBy ? ` by ${loaded.updatedBy}` : "";
+          updatedByEl.textContent = `• Last saved ${timeFormatted}${byWho}`;
+        }
+      } else {
+        // Seed fresh 2027 roster with the exact 73 preloaded team members
         state.roster = INITIAL_ROSTER_2027.map((name) => ({ name, role: "", posId: "" }));
         sortRosterAlphabetically();
+        state.records = {};
         state.roster.forEach((emp) => ensureRecordForEmployee(emp.name));
-        renderSidebarRoster();
-        renderDashboard();
+        saveLocalState();
       }
 
-      // Sign in automatically before any Firestore queries (Rule 3)
+      renderSidebarRoster();
+      renderDashboard();
+    }
+
+    function saveLocalState(customEditorLabel = null) {
+      const now = new Date();
+      const editor = customEditorLabel || getCurrentEditorLabel();
+      const payload = {
+        store: "The Smith — Penn Quarter (105)",
+        year: 2027,
+        roster: state.roster,
+        records: state.records,
+        updatedAt: now.toISOString(),
+        updatedBy: editor
+      };
+
       try {
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+        const timeFormatted = now.toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+        setSaveStatus("saved", `Saved Locally • ${timeFormatted}`);
+
+        const updatedByEl = document.getElementById("last-updated-by-label");
+        if (updatedByEl) {
+          updatedByEl.textContent = `• Last saved ${timeFormatted} by ${editor}`;
         }
       } catch (err) {
-        console.error("Automatic session auth error:", err);
-        setSyncStatus("error", "Cloud Connection Issue");
-        return;
+        console.error("Local storage save error:", err);
+        setSaveStatus("error", "Local Save Error");
+        showToast("Browser storage is full or unavailable. Export a JSON backup.", "error");
       }
-
-      onAuthStateChanged(auth, async (user) => {
-        if (!user) return;
-        state.user = user;
-        updateAuthUI(user);
-        await attachRealtimeStoreListener(user);
-      });
     }
 
-    // 7. FIRESTORE REAL-TIME LISTENER & 2027 SEEDING
-    async function attachRealtimeStoreListener(user) {
-      if (!user) return;
-
-      if (state.unsubscribeStore) {
-        state.unsubscribeStore();
-        state.unsubscribeStore = null;
-      }
-
-      setSyncStatus("syncing", "Syncing Store 105 (2027)...");
-
-      // Ensure 2027 document exists; seed with the exact 73 preloaded team members if new
-      try {
-        const initialSnap = await getDoc(storeDocRef);
-        if (!initialSnap.exists()) {
-          const seedRoster = INITIAL_ROSTER_2027
-            .map((name) => ({ name, role: "", posId: "" }))
-            .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
-
-          const seedRecords = {};
-          seedRoster.forEach((emp) => {
-            seedRecords[emp.name] = { days: {}, monthNotes: {} };
-          });
-
-          await setDoc(storeDocRef, {
-            store: "The Smith — Penn Quarter (105)",
-            year: 2027,
-            roster: seedRoster,
-            records: seedRecords,
-            updatedAt: serverTimestamp(),
-            updatedBy: getCurrentEditorLabel()
-          });
+    function refreshActiveUI() {
+      renderSidebarRoster();
+      if (state.view === "dashboard") {
+        renderDashboard();
+      } else {
+        if (state.roster.length === 0) {
+          switchView("dashboard");
+        } else {
+          const currentEmp = state.roster[state.selectedEmployeeIdx];
+          document.getElementById("topbar-page-title").textContent = `${currentEmp.name} — 2027 Sheet`;
+          renderIndividualSheet();
         }
-      } catch (seedErr) {
-        console.error("Error checking/seeding 2027 store document:", seedErr);
       }
-
-      // Subscribe to real-time updates across all devices
-      state.unsubscribeStore = onSnapshot(
-        storeDocRef,
-        (docSnap) => {
-          if (!docSnap.exists()) return;
-          const data = docSnap.data();
-
-          // Preserve currently selected employee by name across remote updates
-          const prevSelectedName = state.roster[state.selectedEmployeeIdx]?.name || null;
-
-          if (Array.isArray(data.roster)) {
-            state.roster = data.roster
-              .map((item) =>
-                typeof item === "string"
-                  ? { name: item.trim(), role: "", posId: "" }
-                  : {
-                      name: String(item.name || "").trim(),
-                      role: String(item.role || "").trim(),
-                      posId: String(item.posId || "").trim()
-                    }
-              )
-              .filter((e) => e.name.length > 0);
-          }
-
-          sortRosterAlphabetically();
-
-          const incomingRecords = data.records && typeof data.records === "object" ? data.records : {};
-          state.records = {};
-          state.roster.forEach((emp) => {
-            const rec = incomingRecords[emp.name] || {};
-            state.records[emp.name] = {
-              days: rec.days && typeof rec.days === "object" ? rec.days : {},
-              monthNotes: rec.monthNotes && typeof rec.monthNotes === "object" ? rec.monthNotes : {}
-            };
-          });
-
-          // Restore selected index if employee still exists
-          if (prevSelectedName) {
-            const foundIdx = state.roster.findIndex((e) => e.name === prevSelectedName);
-            if (foundIdx !== -1) {
-              state.selectedEmployeeIdx = foundIdx;
-            } else if (state.selectedEmployeeIdx >= state.roster.length) {
-              state.selectedEmployeeIdx = Math.max(0, state.roster.length - 1);
-            }
-          }
-
-          // Update sync status pill & last updated by audit line
-          const syncTime = data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date();
-          const timeFormatted = syncTime.toLocaleTimeString("en-US", {
-            hour: "numeric",
-            minute: "2-digit",
-            second: "2-digit"
-          });
-          setSyncStatus("synced", `Live Cloud Sync • Synced ${timeFormatted}`);
-
-          const updatedByEl = document.getElementById("last-updated-by-label");
-          if (updatedByEl) {
-            const byWho = data.updatedBy ? ` by ${data.updatedBy}` : "";
-            updatedByEl.textContent = `• Last synced ${timeFormatted}${byWho}`;
-          }
-
-          // Re-render active UI
-          renderSidebarRoster();
-          if (state.view === "dashboard") {
-            renderDashboard();
-          } else {
-            if (state.roster.length === 0) {
-              switchView("dashboard");
-            } else {
-              const currentEmp = state.roster[state.selectedEmployeeIdx];
-              document.getElementById("topbar-page-title").textContent = `${currentEmp.name} — 2027 Sheet`;
-              renderIndividualSheet();
-            }
-          }
-        },
-        (err) => {
-          console.error("Firestore onSnapshot error:", err);
-          setSyncStatus("error", "Offline / Sync Interrupted");
-          showToast("Real-time connection interrupted. Retrying...", "error");
-        }
-      );
     }
 
-    // 8. ROSTER HELPERS
+    // 7. ROSTER HELPERS
     function sortRosterAlphabetically() {
       state.roster.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
     }
@@ -1174,14 +1087,7 @@
       }
     }
 
-    // Safely build a Firestore FieldPath instance for employee names containing dots or slashes
-    function buildRecordFieldPath(empName, subSection, leafKey = null) {
-      const segments = ["records", empName, subSection];
-      if (leafKey !== null) segments.push(leafKey);
-      return new FieldPath(...segments);
-    }
-
-    // 9. ANALYTICS & STANDING COMPUTATIONS
+    // 8. ANALYTICS & STANDING COMPUTATIONS
     function getEmployeeMetrics(empName) {
       const rec = state.records[empName] || { days: {}, monthNotes: {} };
       let late = 0, co = 0, ncns = 0;
@@ -1883,34 +1789,24 @@
       document.getElementById("individual-matrix-table").innerHTML = html;
     }
 
-    // 14. ATOMIC FIRESTORE UPDATES FOR MULTI-USER CONCURRENCY
-    window.updateMonthNote = async function (monthIdx, value) {
-      if (!state.user) return;
+    // 14. LOCAL STORAGE UPDATES
+    window.updateMonthNote = function (monthIdx, value) {
       const emp = state.roster[state.selectedEmployeeIdx];
       if (!emp) return;
 
+      ensureRecordForEmployee(emp.name);
       const trimmed = value.trim();
-      setSyncStatus("syncing", "Saving note to cloud...");
-
-      try {
-        await updateDoc(
-          storeDocRef,
-          buildRecordFieldPath(emp.name, "monthNotes", String(monthIdx)),
-          trimmed ? trimmed : deleteField(),
-          "updatedAt",
-          serverTimestamp(),
-          "updatedBy",
-          getCurrentEditorLabel()
-        );
-        showToast(`Saved ${MONTHS_2027[monthIdx].name} note for ${emp.name}`, "success");
-      } catch (err) {
-        console.error("Failed to save month note:", err);
-        setSyncStatus("error", "Sync Failed");
-        showToast("Failed to save note to cloud. Check connection.", "error");
+      if (trimmed) {
+        state.records[emp.name].monthNotes[String(monthIdx)] = trimmed;
+      } else {
+        delete state.records[emp.name].monthNotes[String(monthIdx)];
       }
+
+      saveLocalState();
+      showToast(`Saved ${MONTHS_2027[monthIdx].name} note for ${emp.name}`, "success");
     };
 
-    // 15. ADD EMPLOYEE & REMOVE EMPLOYEE WORKFLOWS (SHARED CLOUD)
+    // 15. ADD EMPLOYEE & REMOVE EMPLOYEE WORKFLOWS
     window.openAddEmployeeModal = function () {
       const modal = document.getElementById("add-employee-modal");
       const nameInput = document.getElementById("new-emp-name");
@@ -1936,12 +1832,8 @@
       }
     };
 
-    window.submitAddEmployee = async function (event) {
+    window.submitAddEmployee = function (event) {
       event.preventDefault();
-      if (!state.user) {
-        showToast("Connecting to cloud session, please try again...", "info");
-        return;
-      }
 
       const nameInput = document.getElementById("new-emp-name");
       const roleInput = document.getElementById("new-emp-role");
@@ -1971,58 +1863,25 @@
         return;
       }
 
-      setSyncStatus("syncing", "Adding employee to cloud...");
+      state.roster.push({ name: cleanName, role: cleanRole, posId: cleanPos });
+      sortRosterAlphabetically();
+      state.records[cleanName] = { days: {}, monthNotes: {} };
 
-      try {
-        // Read latest roster array to avoid clobbering simultaneous roster additions
-        const snap = await getDoc(storeDocRef);
-        const latestRoster = snap.exists() && Array.isArray(snap.data().roster)
-          ? [...snap.data().roster]
-          : [...state.roster];
+      saveLocalState();
+      closeAddEmployeeModal();
+      closeMobileSidebarOnSelect();
 
-        if (latestRoster.some((e) => String(e.name || e).toLowerCase() === cleanName.toLowerCase())) {
-          errEl.textContent = `"${cleanName}" was just added by another manager.`;
-          errEl.classList.remove("hidden");
-          return;
+      if (openImmediately) {
+        const newIdx = state.roster.findIndex((e) => e.name === cleanName);
+        if (newIdx !== -1) {
+          state.selectedEmployeeIdx = newIdx;
+          switchView("individual");
         }
-
-        latestRoster.push({ name: cleanName, role: cleanRole, posId: cleanPos });
-        latestRoster.sort((a, b) =>
-          String(a.name || a).localeCompare(String(b.name || b), undefined, { sensitivity: "base" })
-        );
-
-        await updateDoc(
-          storeDocRef,
-          "roster",
-          latestRoster,
-          "records",
-          {
-            ...(snap.exists() && snap.data().records ? snap.data().records : state.records),
-            [cleanName]: { days: {}, monthNotes: {} }
-          },
-          "updatedAt",
-          serverTimestamp(),
-          "updatedBy",
-          getCurrentEditorLabel()
-        );
-
-        closeAddEmployeeModal();
-        closeMobileSidebarOnSelect();
-
-        if (openImmediately) {
-          const newIdx = latestRoster.findIndex((e) => (e.name || e) === cleanName);
-          if (newIdx !== -1) {
-            state.selectedEmployeeIdx = newIdx;
-            switchView("individual");
-          }
-        }
-
-        showToast(`Added ${cleanName} to the shared 2027 roster`, "success");
-      } catch (err) {
-        console.error("Error adding employee:", err);
-        setSyncStatus("error", "Sync Failed");
-        showToast("Could not add employee. Please check your connection.", "error");
+      } else {
+        refreshActiveUI();
       }
+
+      showToast(`Added ${cleanName} to the 2027 roster`, "success");
     };
 
     window.openRemoveEmployeeModal = function () {
@@ -2036,45 +1895,23 @@
       document.getElementById("remove-employee-modal").classList.add("hidden");
     };
 
-    window.confirmRemoveEmployee = async function () {
-      if (!state.user) return;
+    window.confirmRemoveEmployee = function () {
       const idx = state.selectedEmployeeIdx;
       const emp = state.roster[idx];
       if (!emp) return;
 
       const removedName = emp.name;
-      setSyncStatus("syncing", "Removing employee...");
+      state.roster = state.roster.filter((e) => e.name !== removedName);
+      delete state.records[removedName];
 
-      try {
-        const snap = await getDoc(storeDocRef);
-        const latestRoster = snap.exists() && Array.isArray(snap.data().roster)
-          ? snap.data().roster.filter((e) => String(e.name || e) !== removedName)
-          : state.roster.filter((e) => e.name !== removedName);
-
-        const latestRecords = snap.exists() && snap.data().records
-          ? { ...snap.data().records }
-          : { ...state.records };
-        delete latestRecords[removedName];
-
-        await updateDoc(storeDocRef, {
-          roster: latestRoster,
-          records: latestRecords,
-          updatedAt: serverTimestamp(),
-          updatedBy: getCurrentEditorLabel()
-        });
-
-        closeRemoveEmployeeModal();
-        state.selectedEmployeeIdx = Math.max(0, Math.min(idx, latestRoster.length - 1));
-        switchView("dashboard");
-        showToast(`Removed ${removedName} from the shared roster`, "info");
-      } catch (err) {
-        console.error("Error removing employee:", err);
-        setSyncStatus("error", "Sync Failed");
-        showToast("Failed to remove employee. Please try again.", "error");
-      }
+      saveLocalState();
+      closeRemoveEmployeeModal();
+      state.selectedEmployeeIdx = Math.max(0, Math.min(idx, state.roster.length - 1));
+      switchView("dashboard");
+      showToast(`Removed ${removedName} from the 2027 roster`, "info");
     };
 
-    // 16. CELL POPOVER LOGIC (ATOMIC FIELDPATH FIRESTORE WRITES)
+    // 16. CELL POPOVER LOGIC
     window.openCellPopover = function (event, monthIdx, day) {
       event.stopPropagation();
       const emp = state.roster[state.selectedEmployeeIdx];
@@ -2115,67 +1952,50 @@
       state.activePopover = null;
     };
 
-    window.applyCellCode = async function (code) {
-      if (!state.activePopover || !state.user) return;
+    window.applyCellCode = function (code) {
+      if (!state.activePopover) return;
       const { empName, monthIdx, day } = state.activePopover;
       const key = `${monthIdx}-${day}`;
       const noteVal = document.getElementById("popover-day-note").value.trim();
 
       closeCellPopover();
-      setSyncStatus("syncing", "Syncing cell...");
+      ensureRecordForEmployee(empName);
 
-      try {
-        const fieldValue = !code && !noteVal ? deleteField() : { code, note: noteVal };
-        await updateDoc(
-          storeDocRef,
-          buildRecordFieldPath(empName, "days", key),
-          fieldValue,
-          "updatedAt",
-          serverTimestamp(),
-          "updatedBy",
-          getCurrentEditorLabel()
-        );
-
-        const label = code ? `Marked ${code}` : "Cleared entry";
-        showToast(`${label} on ${MONTHS_2027[monthIdx].short} ${day} for ${empName}`, "success");
-      } catch (err) {
-        console.error("Failed to update cell:", err);
-        setSyncStatus("error", "Sync Failed");
-        showToast("Failed to sync cell update. Please retry.", "error");
+      if (!code && !noteVal) {
+        delete state.records[empName].days[key];
+      } else {
+        state.records[empName].days[key] = { code, note: noteVal };
       }
+
+      saveLocalState();
+      refreshActiveUI();
+
+      const label = code ? `Marked ${code}` : "Cleared entry";
+      showToast(`${label} on ${MONTHS_2027[monthIdx].short} ${day} for ${empName}`, "success");
     };
 
-    window.savePopoverDayNote = async function () {
-      if (!state.activePopover || !state.user) return;
+    window.savePopoverDayNote = function () {
+      if (!state.activePopover) return;
       const { empName, monthIdx, day } = state.activePopover;
       const key = `${monthIdx}-${day}`;
       const existingCode = state.records[empName]?.days?.[key]?.code || "";
       const noteVal = document.getElementById("popover-day-note").value.trim();
 
       closeCellPopover();
-      setSyncStatus("syncing", "Saving shift note...");
+      ensureRecordForEmployee(empName);
 
-      try {
-        const fieldValue = !existingCode && !noteVal ? deleteField() : { code: existingCode, note: noteVal };
-        await updateDoc(
-          storeDocRef,
-          buildRecordFieldPath(empName, "days", key),
-          fieldValue,
-          "updatedAt",
-          serverTimestamp(),
-          "updatedBy",
-          getCurrentEditorLabel()
-        );
-
-        showToast(`Saved shift note for ${MONTHS_2027[monthIdx].short} ${day}`, "success");
-      } catch (err) {
-        console.error("Failed to save day note:", err);
-        setSyncStatus("error", "Sync Failed");
-        showToast("Failed to sync shift note.", "error");
+      if (!existingCode && !noteVal) {
+        delete state.records[empName].days[key];
+      } else {
+        state.records[empName].days[key] = { code: existingCode, note: noteVal };
       }
+
+      saveLocalState();
+      refreshActiveUI();
+      showToast(`Saved shift note for ${MONTHS_2027[monthIdx].short} ${day}`, "success");
     };
 
-    // 17. QUICK LOG INCIDENT MODAL (ATOMIC FIRESTORE UPDATE)
+    // 17. QUICK LOG INCIDENT MODAL
     window.openQuickLogModal = function (preselectedEmpIdx = null) {
       if (state.roster.length === 0) {
         showToast("Add an employee to the roster first.", "error");
@@ -2217,9 +2037,8 @@
       `).join("");
     };
 
-    window.submitQuickLog = async function (event) {
+    window.submitQuickLog = function (event) {
       event.preventDefault();
-      if (!state.user) return;
 
       const empIdx = Number(document.getElementById("modal-emp-select").value);
       const emp = state.roster[empIdx];
@@ -2235,47 +2054,25 @@
       const key = `${monthIdx}-${day}`;
 
       closeQuickLogModal();
-      setSyncStatus("syncing", "Logging incident to cloud...");
+      ensureRecordForEmployee(emp.name);
+      state.records[emp.name].days[key] = { code, note };
 
-      try {
-        const updateArgs = [
-          storeDocRef,
-          buildRecordFieldPath(emp.name, "days", key),
-          { code, note }
-        ];
-
-        if (note) {
-          const stamp = `[${MONTHS_2027[monthIdx].short} ${day} - ${code}] ${note}`;
-          const prevMonthNote = state.records[emp.name]?.monthNotes?.[String(monthIdx)] || "";
-          const combinedNote = prevMonthNote ? `${prevMonthNote}; ${stamp}` : stamp;
-          updateArgs.push(
-            buildRecordFieldPath(emp.name, "monthNotes", String(monthIdx)),
-            combinedNote
-          );
-        }
-
-        updateArgs.push(
-          "updatedAt",
-          serverTimestamp(),
-          "updatedBy",
-          getCurrentEditorLabel()
-        );
-
-        await updateDoc(...updateArgs);
-
-        if (state.view === "individual") {
-          state.selectedEmployeeIdx = empIdx;
-        }
-
-        showToast(`Logged ${code} for ${emp.name} (${MONTHS_2027[monthIdx].short} ${day}, 2027)`, "success");
-      } catch (err) {
-        console.error("Failed to log incident:", err);
-        setSyncStatus("error", "Sync Failed");
-        showToast("Failed to save incident to cloud. Please try again.", "error");
+      if (note) {
+        const stamp = `[${MONTHS_2027[monthIdx].short} ${day} - ${code}] ${note}`;
+        const prevMonthNote = state.records[emp.name].monthNotes[String(monthIdx)] || "";
+        state.records[emp.name].monthNotes[String(monthIdx)] = prevMonthNote ? `${prevMonthNote}; ${stamp}` : stamp;
       }
+
+      if (state.view === "individual") {
+        state.selectedEmployeeIdx = empIdx;
+      }
+
+      saveLocalState();
+      refreshActiveUI();
+      showToast(`Logged ${code} for ${emp.name} (${MONTHS_2027[monthIdx].short} ${day}, 2027)`, "success");
     };
 
-    // 18. CSV EXPORT & JSON BACKUP / RESTORE (SHARED CLOUD)
+    // 18. CSV EXPORT & JSON BACKUP / RESTORE
     window.exportActiveCSV = function () {
       if (state.view === "individual" && state.roster[state.selectedEmployeeIdx]) {
         exportIndividualCSV();
@@ -2361,17 +2158,15 @@
 
     window.importBackupJSON = function (event) {
       const file = event.target.files?.[0];
-      if (!file || !state.user) return;
+      if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = async (e) => {
+      reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
           if (!parsed || typeof parsed !== "object" || !parsed.records) {
             throw new Error("Invalid backup file structure.");
           }
-
-          setSyncStatus("syncing", "Restoring backup to cloud...");
 
           let restoredRoster = [];
           if (Array.isArray(parsed.roster) && parsed.roster.length > 0) {
@@ -2407,20 +2202,16 @@
             };
           });
 
-          await setDoc(storeDocRef, {
-            store: "The Smith — Penn Quarter (105)",
-            year: 2027,
-            roster: restoredRoster,
-            records: restoredRecords,
-            updatedAt: serverTimestamp(),
-            updatedBy: `${getCurrentEditorLabel()} (JSON Restore)`
-          });
-
+          state.roster = restoredRoster;
+          state.records = restoredRecords;
           state.selectedEmployeeIdx = 0;
-          showToast(`Cloud backup restored (${restoredRoster.length} team members)`, "success");
+
+          saveLocalState(`${getCurrentEditorLabel()} (JSON Restore)`);
+          refreshActiveUI();
+          showToast(`Backup restored (${restoredRoster.length} team members)`, "success");
         } catch (err) {
           console.error("Restore JSON error:", err);
-          setSyncStatus("error", "Restore Failed");
+          setSaveStatus("error", "Restore Failed");
           showToast("Invalid JSON backup file selected.", "error");
         }
         event.target.value = "";
@@ -2617,7 +2408,7 @@
       document.getElementById("print-date-stamp").textContent = `Generated: ${new Date().toLocaleDateString("en-US", {
         month: "short", day: "numeric", year: "numeric"
       })}`;
-      initAuthAndRealtimeSync();
+      loadLocalState();
     });
   </script>
 </body>
